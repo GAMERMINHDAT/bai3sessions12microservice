@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  # Redis Server
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis-flashsale
+    ports:
+      - "6379:6379"
+    environment:
+      - REDIS_PASSWORD=123456
+    command: >
+      redis-server 
+      --requirepass 123456 
+      --appendonly yes 
+      --appendfsync everysec
+    volumes:
+      - redis-data:/data
+    networks:
+      - flashsale-network
+    restart: unless-stopped
+
+  # Redis GUI - Redis Commander
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: redis-commander
+    ports:
+      - "8081:8081"
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+      - REDIS_PASSWORD=123456
+    depends_on:
+      - redis
+    networks:
+      - flashsale-network
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+    driver: local
+
+networks:
+  flashsale-network:
+    driver: bridge
